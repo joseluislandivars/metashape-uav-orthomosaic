@@ -1,0 +1,33 @@
+# Citation File Format: https://citation-file-format.github.io/
+# Keep version in sync with VERSION in metashape_rgb.py.
+cff-version: 1.2.0
+message: >-
+  If you use this software, please cite it as below.
+  Orthomosaics were processed with metashape-uav-orthomosaic (Landivar Scott, 2026).
+title: metashape-uav-orthomosaic
+type: software
+authors:
+  - family-names: Landivar Scott
+    given-names: Jose Luis
+    affiliation: Texas A&M AgriLife Research
+version: 1.0.0
+date-released: "2026-11-30"
+license: MIT
+repository-code: "https://github.com/joseluislandivars/metashape-uav-orthomosaic"
+url: "https://github.com/joseluislandivars/metashape-uav-orthomosaic"
+abstract: >-
+  Python script that uses Agisoft Metashape Professional to turn UAV RGB
+  images into an orthomosaic, a digital surface model, and a PDF processing
+  report, with a manual ground-control marker checkpoint.
+keywords:
+  - UAV
+  - orthomosaic
+  - digital surface model
+  - photogrammetry
+  - Metashape
+# When a paper or Zenodo record exists, uncomment and replace the placeholder.
+# Do not invent a DOI. No Zenodo record or software release is published from this file.
+# identifiers:
+#   - type: doi
+#     value: "10.5281/zenodo.XXXXXXX"
+#     description: Placeholder for a future paper or Zenodo DOI.

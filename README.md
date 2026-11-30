@@ -1,118 +1,115 @@
-# Metashape RGB Photogrammetry Automation
+# metashape-uav-orthomosaic
 
-This repository contains a Python script to automate the photogrammetry processing workflow using the **Agisoft Metashape Professional Python API**.
+Python script that uses the Agisoft Metashape Professional API to turn UAV RGB images into an orthomosaic, a digital surface model (DSM), and a PDF processing report. It aligns the photos, detects cross targets, pauses so you can check ground-control markers in the Metashape GUI, then optimizes the cameras and exports the products.
 
-The script guides the user through folder selection, aligns images, automatically detects cross targets, pauses for manual marker verification in the GUI, and then resumes to optimize cameras and generate high-resolution exports (DEM and Orthomosaic).
+**Author:** Jose Luis Landivar Scott, Texas A&M AgriLife Research.
 
-**Note:** This project was developed and tested on **macOS**, but is fully compatible with **Windows and Linux** with minor setup adjustments.
+Tested on macOS. Windows and Linux work with the usual environment adjustments.
 
----
+## How to cite
 
-## 📋 Prerequisites / Requirements
+Orthomosaics were processed with metashape-uav-orthomosaic (Landivar Scott, 2026).
 
-To run this automation, you must have the following installed:
-1. **Agisoft Metashape Professional License**: The standard version does not support the Python API. You must have an active Professional license on your machine.
-2. **Anaconda or Miniconda**: Used to manage the Python environment.
-3. **Metashape Python Wheel (`.whl`)**: You need to download the Metashape Python module from the [Agisoft website](https://www.agisoft.com/downloads/installer/).
-   * *For macOS (example)*: `metashape-2.3.1-cp39.cp310.cp311.cp312.cp313-abi3-macosx_11_0_universal2.macosx_10_13_x86_64.whl`
-   * *For Windows/Linux*: Download the respective `.whl` file for your operating system.
-4. **tkinter**: This library is used for the interactive GUI prompts. It comes pre-installed with standard Python distributions on Windows and macOS. *(Note: Some Linux distributions may require you to install it manually via `sudo apt-get install python3-tk`).*
+Jose Luis Landivar Scott (2026). *metashape-uav-orthomosaic* (version 1.0.0). Texas A&M AgriLife Research. https://github.com/joseluislandivars/metashape-uav-orthomosaic
 
----
+The script prints that sentence when it starts and when it finishes, and shows it in the opening dialog. GitHub shows **Cite this repository** from [`CITATION.cff`](CITATION.cff). A paper or Zenodo DOI can be added there later. The file leaves a commented placeholder for it.
 
-## 🛠️ Installation & Environment Setup
+## Terms of use
 
-### 1. Download the Script
-First, clone this repository to your local machine to get the automation script:
+This project is released under the [MIT License](LICENSE). Copyright (c) 2026 Jose Luis Landivar Scott.
+
+Use in a publication, poster, or presentation requires citation or acknowledgment of the author. If your work includes a substantial contribution built on this software, discuss co-authorship with Jose Luis Landivar Scott before you submit.
+
+## Requirements
+
+1. **Agisoft Metashape Professional.** The standard edition does not include the Python API. An active Professional license is required.
+2. **Anaconda or Miniconda**, to isolate the Python environment.
+3. **The Metashape Python wheel** from the [Agisoft downloads page](https://www.agisoft.com/downloads/installer/).
+   * macOS example: `metashape-2.3.1-cp39.cp310.cp311.cp312.cp313-abi3-macosx_11_0_universal2.macosx_10_13_x86_64.whl`
+   * Windows and Linux: use the wheel for that operating system.
+4. **tkinter**, for the folder prompts. It ships with Python on Windows and macOS. On some Linux systems install it with `sudo apt-get install python3-tk`.
+
+## Install
+
 ```bash
-git clone [https://github.com/joseluislandivars/metashape-rgb-automation.git](https://github.com/joseluislandivars/metashape-rgb-automation.git)
-cd metashape-rgb-automation
-
+git clone https://github.com/joseluislandivars/metashape-uav-orthomosaic.git
+cd metashape-uav-orthomosaic
 ```
 
-### 2. Create and Activate the Conda Environment
-
-We recommend isolating this project in its own Conda environment to avoid dependency conflicts.
+Create an environment and install the wheel you downloaded:
 
 ```bash
-# Create a new environment named 'metashape_env' with Python 3.10
 conda create -n metashape_env python=3.10 -y
-
-# Activate the environment
 conda activate metashape_env
-
 ```
 
-### 3. Install the Metashape Python Library
-
-Ensure you have downloaded the `.whl` file from Agisoft. Install it using `pip` by pointing it to the file's location on your computer:
-
 ```bash
-# Example for macOS:
+# macOS example. Point pip at the wheel on your machine.
 pip install /path/to/your/downloads/metashape-2.3.1-cp39.cp310.cp311.cp312.cp313-abi3-macosx_11_0_universal2.macosx_10_13_x86_64.whl
 
-# Example for Windows:
+# Windows example:
 # pip install C:\Users\Username\Downloads\metashape-2.3.1-cp37.cp38.cp39.cp310.cp311-none-win_amd64.whl
-
 ```
 
----
-
-## 🚀 Usage
-
-1. Open your terminal and ensure your Conda environment is active (`conda activate metashape_env`).
-2. Run the script:
+## Usage
 
 ```bash
-python metashape_automation.py
-
+conda activate metashape_env
+python metashape_rgb.py
 ```
 
-3. **Interactive Prompts:** The script will launch simple pop-up windows asking you to:
-* **Step 1:** Select the folder containing your RAW RGB Images.
-* **Step 2:** Select the destination folder where the project and exports will be saved.
-* **Step 3:** Enter a custom Project Name (it defaults to the name of your export folder if left blank).
+The script opens an About dialog with the citation, then asks for:
 
+1. The folder of raw RGB images (`.jpg`, `.jpeg`, `.tif`, `.tiff`).
+2. The folder for the Metashape project and the exports.
+3. A project name. If you cancel that prompt, the export-folder name is used.
+4. The export EPSG code. It is filled in as `32614`. Cancel or leave it blank to keep that default.
 
+To set the export CRS without the dialog:
 
-### 🛑 The Manual Checkpoint
-
-Because photogrammetry often requires human validation for ground control points, the script features an intentional pause so you can ensure accuracy before the heavy processing begins:
-
-1. The script will align the cameras and automatically detect **Cross Non-Coded Targets**.
-2. It will save the `.psx` project, release the file lock, and print a message saying it has **paused execution** in the terminal.
-3. **Open the Metashape GUI application** on your computer.
-4. Load your newly created `.psx` project from the export folder.
-5. Manually verify and adjust your marker pins as needed.
-6. **IMPORTANT:** Save the project and completely **Close** the Metashape GUI.
-7. Return to your terminal and **press ENTER** to resume the script.
-8. The script will automatically re-load your adjusted project, optimize the cameras, build the depth maps, dense cloud, DEM, Orthomosaic, and export your final files!
-
----
-
-## ⚙️ Workflow & Technical Details
-
-* **Coordinate Systems (CRS):**
-* The internal project and markers are processed in **WGS 84 (EPSG::4326)**.
-* The final exported products (DEM and Orthomosaic) are projected and exported in **UTM Zone 14N (EPSG::32614)**.
-* 💡 **HOW TO CHANGE THE EXPORT CRS:** If your data requires a different output projection (e.g., a different UTM zone), open the Python script and locate this exact line:
-
-
-```python
-crs_utm14n = Metashape.CoordinateSystem("EPSG::32614")
-
-
+```bash
+python metashape_rgb.py --export-epsg 32615
 ```
 
+### Manual checkpoint
 
+After alignment and cross-target detection the script saves the `.psx` project, releases the file lock, and waits.
 
-```
-  Simply change `32614` to your target EPSG code (for example, `32615` for UTM Zone 15N).
+1. Open the Metashape application and load the `.psx` file from the export folder.
+2. Check and adjust the marker pins.
+3. Save the project and close Metashape completely.
+4. Return to the terminal and press Enter.
 
-* **Marker Detection:** Configured specifically for non-coded cross targets (`Metashape.CrossTarget`) with a tolerance of `15` and max residual of `10`.
-* **Exported Files:**
-  * `[project_name]_report.pdf` (Metashape Processing Report)
-  * `[project_name]_dsm.tif` (Digital Surface Model)
-  * `[project_name]_mosaic.tif` (Orthomosaic)
+The script reloads the project, optimizes the cameras, and builds the depth maps, point cloud, DSM, orthomosaic, and report.
 
-```
+## Coordinate reference systems
+
+Cameras and markers stay in WGS 84 (EPSG:4326). The DSM and orthomosaic are exported in UTM zone 14N (EPSG:32614) unless you change that code.
+
+Change the export CRS in any of these ways:
+
+* Accept or edit the code in the Export CRS dialog.
+* Pass `--export-epsg`. For example, `--export-epsg 32615` is UTM zone 15N.
+* Edit `DEFAULT_EXPORT_EPSG` at the top of `metashape_rgb.py`.
+
+## Exports
+
+For a project named `field1`, the export folder receives:
+
+* `field1.psx` — Metashape project
+* `field1_report.pdf` — processing report. The title, description, and processing-parameter notes include the citation.
+* `field1_dsm.tif` — digital surface model (BigTIFF, tiled, LZW)
+* `field1_mosaic.tif` — orthomosaic (BigTIFF, tiled, JPEG quality 90, alpha channel)
+* `field1_citation.txt` — citation sidecar
+
+Each GeoTIFF receives the citation in the TIFF image description (`image_description`) and in the export title and description. The Metashape Python API has no `TIFFTAG_COPYRIGHT` field, so that tag is left unset and the copyright line is stored in the sidecar. The image description carries the same citation and copyright sentence. The script does not write CSV files.
+
+## Processing notes
+
+* Photo matching uses high accuracy (`downscale=1`), generic and reference preselection, a keypoint limit of 40000, and a tiepoint limit of 4000.
+* Markers are non-coded cross targets (`Metashape.CrossTarget`), tolerance 15, maximum residual 10.
+* Depth maps use `downscale=2` and mild filtering. The DEM is built from the point cloud. The orthomosaic is built on the DEM with seamlines refined.
+
+## License
+
+MIT. Copyright (c) 2026 Jose Luis Landivar Scott. See [LICENSE](LICENSE).
